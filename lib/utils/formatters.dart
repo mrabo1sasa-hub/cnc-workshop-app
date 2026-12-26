@@ -1,13 +1,13 @@
 import 'package:intl/intl.dart';
 
-String formatSar(double amount) {
+String formatSar(double amount, {bool isAr = true}) {
   final f = NumberFormat('#,##0.00', 'en');
-  return '${f.format(amount)} ر.س';
+  return isAr ? '${f.format(amount)} ر.س' : '${f.format(amount)} SAR';
 }
 
-String formatArea(double areaM2) {
+String formatArea(double areaM2, {bool isAr = true}) {
   final f = NumberFormat('#,##0.00', 'en');
-  return '${f.format(areaM2)} م²';
+  return isAr ? '${f.format(areaM2)} م²' : '${f.format(areaM2)} m²';
 }
 
 String formatNum(num val) {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../data/workshop_repository.dart';
+import '../l10n/app_strings.dart';
 import '../models/workshop_models.dart';
 import '../utils/formatters.dart';
 
@@ -16,14 +17,18 @@ class _InventoryScreenState extends State<InventoryScreen> {
   MachineType? _filterMachine;
 
   Future<void> _showAddNewMaterialDialog() async {
+    final isAr = _repo.isArabic;
+    final s = AppStrings(isAr);
+
+    // No pre-filled values as requested
     final nameCtrl = TextEditingController();
     final specsCtrl = TextEditingController();
-    final thicknessCtrl = TextEditingController(text: '3');
-    final lengthCtrl = TextEditingController(text: '244');
-    final widthCtrl = TextEditingController(text: '122');
+    final thicknessCtrl = TextEditingController();
+    final lengthCtrl = TextEditingController();
+    final widthCtrl = TextEditingController();
     final priceCtrl = TextEditingController();
-    final sheetsCtrl = TextEditingController(text: '5');
-    final minAreaCtrl = TextEditingController(text: '4');
+    final sheetsCtrl = TextEditingController();
+    final minAreaCtrl = TextEditingController();
     final supplierCtrl = TextEditingController();
     MachineType selectedMachine = MachineType.co2;
 
@@ -33,14 +38,14 @@ class _InventoryScreenState extends State<InventoryScreen> {
         builder: (ctx, setDialogState) {
           final l = double.tryParse(lengthCtrl.text) ?? 0;
           final w = double.tryParse(widthCtrl.text) ?? 0;
-          final s = int.tryParse(sheetsCtrl.text) ?? 0;
+          final count = int.tryParse(sheetsCtrl.text) ?? 0;
           final p = double.tryParse(priceCtrl.text) ?? 0;
           final sheetArea = (l * w) / 10000.0;
-          final totalArea = sheetArea * s;
+          final totalArea = sheetArea * count;
           final pricePerM2 = sheetArea > 0 ? p / sheetArea : 0.0;
 
           return AlertDialog(
-            title: const Text('استلام خامة جديدة من المورد'),
+            title: Text(s.addNewMaterial),
             content: SizedBox(
               width: 450,
               child: SingleChildScrollView(
@@ -49,14 +54,16 @@ class _InventoryScreenState extends State<InventoryScreen> {
                   children: [
                     DropdownButtonFormField<MachineType>(
                       initialValue: selectedMachine,
-                      decoration: const InputDecoration(
-                        labelText: 'الماكينة المخصصة للخامة',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: s.machineType,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                       items: MachineType.values
                           .map((m) => DropdownMenuItem(
                                 value: m,
-                                child: Text(m.titleAr),
+                                child: Text(m.title(isAr)),
                               ))
                           .toList(),
                       onChanged: (v) {
@@ -66,9 +73,11 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     const SizedBox(height: 10),
                     TextField(
                       controller: nameCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'اسم الخامة (مثال: أكريليك ذهبي مراية)',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: s.materialName,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -78,21 +87,25 @@ class _InventoryScreenState extends State<InventoryScreen> {
                           flex: 2,
                           child: TextField(
                             controller: specsCtrl,
-                            decoration: const InputDecoration(
-                              labelText: 'المواصفات / اللون / النوع',
-                              border: OutlineInputBorder(),
+                            decoration: InputDecoration(
+                              labelText: s.specs,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 10),
                         Expanded(
                           child: TextField(
                             controller: thicknessCtrl,
                             keyboardType: const TextInputType.numberWithOptions(
                                 decimal: true),
-                            decoration: const InputDecoration(
-                              labelText: 'السماكة (مم)',
-                              border: OutlineInputBorder(),
+                            decoration: InputDecoration(
+                              labelText: s.thicknessMm,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
                             ),
                           ),
                         ),
@@ -107,22 +120,26 @@ class _InventoryScreenState extends State<InventoryScreen> {
                             keyboardType: const TextInputType.numberWithOptions(
                                 decimal: true),
                             onChanged: (_) => setDialogState(() {}),
-                            decoration: const InputDecoration(
-                              labelText: 'طول اللوح (سم)',
-                              border: OutlineInputBorder(),
+                            decoration: InputDecoration(
+                              labelText: s.sheetLengthCm,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 10),
                         Expanded(
                           child: TextField(
                             controller: widthCtrl,
                             keyboardType: const TextInputType.numberWithOptions(
                                 decimal: true),
                             onChanged: (_) => setDialogState(() {}),
-                            decoration: const InputDecoration(
-                              labelText: 'عرض اللوح (سم)',
-                              border: OutlineInputBorder(),
+                            decoration: InputDecoration(
+                              labelText: s.sheetWidthCm,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
                             ),
                           ),
                         ),
@@ -136,22 +153,26 @@ class _InventoryScreenState extends State<InventoryScreen> {
                             controller: sheetsCtrl,
                             keyboardType: TextInputType.number,
                             onChanged: (_) => setDialogState(() {}),
-                            decoration: const InputDecoration(
-                              labelText: 'عدد الألواح المستلمة',
-                              border: OutlineInputBorder(),
+                            decoration: InputDecoration(
+                              labelText: s.sheetsCount,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 10),
                         Expanded(
                           child: TextField(
                             controller: priceCtrl,
                             keyboardType: const TextInputType.numberWithOptions(
                                 decimal: true),
                             onChanged: (_) => setDialogState(() {}),
-                            decoration: const InputDecoration(
-                              labelText: 'سعر اللوح (ر.س)',
-                              border: OutlineInputBorder(),
+                            decoration: InputDecoration(
+                              labelText: s.pricePerSheet,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
                             ),
                           ),
                         ),
@@ -164,21 +185,25 @@ class _InventoryScreenState extends State<InventoryScreen> {
                           flex: 2,
                           child: TextField(
                             controller: supplierCtrl,
-                            decoration: const InputDecoration(
-                              labelText: 'اسم المورد',
-                              border: OutlineInputBorder(),
+                            decoration: InputDecoration(
+                              labelText: s.supplierName,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 10),
                         Expanded(
                           child: TextField(
                             controller: minAreaCtrl,
                             keyboardType: const TextInputType.numberWithOptions(
                                 decimal: true),
-                            decoration: const InputDecoration(
-                              labelText: 'حد التنبيه (م²)',
-                              border: OutlineInputBorder(),
+                            decoration: InputDecoration(
+                              labelText: s.minAlertArea,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
                             ),
                           ),
                         ),
@@ -186,19 +211,20 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     ),
                     const SizedBox(height: 12),
                     Container(
-                      padding: const EdgeInsets.all(10),
+                      padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.teal.shade50,
-                        borderRadius: BorderRadius.circular(10),
+                        color: const Color(0xFFF0FDFA),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text('مساحة اللوح الواحد: ${formatArea(sheetArea)}'),
                           Text(
-                              'إجمالي المساحة المضافة: ${formatArea(totalArea)}'),
+                              '${isAr ? 'مساحة اللوح' : 'Sheet Area'}: ${formatArea(sheetArea, isAr: isAr)}'),
                           Text(
-                            'سعر المتر المربع: ${formatSar(pricePerM2)} / م²',
+                              '${isAr ? 'إجمالي المساحة' : 'Total Area'}: ${formatArea(totalArea, isAr: isAr)}'),
+                          Text(
+                            '${isAr ? 'سعر المتر المربع' : 'Price / m²'}: ${formatSar(pricePerM2, isAr: isAr)}',
                             style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color: Color(0xFF0F766E)),
@@ -213,26 +239,26 @@ class _InventoryScreenState extends State<InventoryScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('إلغاء'),
+                child: Text(isAr ? 'إلغاء' : 'Cancel'),
               ),
               FilledButton(
                 onPressed: () async {
                   final name = nameCtrl.text.trim();
-                  if (name.isEmpty || l <= 0 || w <= 0 || s <= 0 || p <= 0) {
+                  if (name.isEmpty || l <= 0 || w <= 0 || count <= 0 || p <= 0) {
                     return;
                   }
                   await _repo.addNewMaterialFromSupplier(
                     name: name,
                     machineType: selectedMachine,
                     specs: specsCtrl.text.trim(),
-                    thicknessMm: double.tryParse(thicknessCtrl.text) ?? 1,
+                    thicknessMm: double.tryParse(thicknessCtrl.text) ?? 0,
                     sheetLengthCm: l,
                     sheetWidthCm: w,
                     pricePerSheet: p,
-                    sheetsCount: s,
-                    minAreaM2: double.tryParse(minAreaCtrl.text) ?? 3,
+                    sheetsCount: count,
+                    minAreaM2: double.tryParse(minAreaCtrl.text) ?? 0,
                     supplierName: supplierCtrl.text.trim().isEmpty
-                        ? 'مورد عام'
+                        ? '-'
                         : supplierCtrl.text.trim(),
                   );
                   if (!ctx.mounted) return;
@@ -240,7 +266,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                   widget.onDataChanged();
                   setState(() {});
                 },
-                child: const Text('إضافة للمخزن'),
+                child: Text(s.saveToInventory),
               ),
             ],
           );
@@ -250,27 +276,30 @@ class _InventoryScreenState extends State<InventoryScreen> {
   }
 
   Future<void> _showRestockDialog(RawMaterialItem mat) async {
-    final sheetsCtrl = TextEditingController(text: '3');
-    final priceCtrl =
-        TextEditingController(text: mat.pricePerSheet.toStringAsFixed(2));
-    final supplierCtrl = TextEditingController(text: mat.supplierName);
+    final isAr = _repo.isArabic;
+    final s = AppStrings(isAr);
+    final sheetsCtrl = TextEditingController();
+    final priceCtrl = TextEditingController();
+    final supplierCtrl = TextEditingController();
 
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('توريد من المورد: ${mat.name}'),
+        title: Text('${s.restock}: ${mat.name}'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-                'مقاس اللوح: ${formatNum(mat.sheetLengthCm)} × ${formatNum(mat.sheetWidthCm)} سم (${formatArea(mat.sheetAreaM2)})'),
-            const SizedBox(height: 10),
+                '${formatNum(mat.sheetLengthCm)} × ${formatNum(mat.sheetWidthCm)} cm (${formatArea(mat.sheetAreaM2, isAr: isAr)})'),
+            const SizedBox(height: 12),
             TextField(
               controller: sheetsCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'عدد الألواح المستلمة',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: s.sheetsCount,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
             const SizedBox(height: 10),
@@ -278,17 +307,21 @@ class _InventoryScreenState extends State<InventoryScreen> {
               controller: priceCtrl,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
-                labelText: 'سعر اللوح الجديد (ر.س)',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: s.pricePerSheet,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: supplierCtrl,
-              decoration: const InputDecoration(
-                labelText: 'اسم المورد',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: s.supplierName,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
           ],
@@ -296,17 +329,17 @@ class _InventoryScreenState extends State<InventoryScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('إلغاء'),
+            child: Text(isAr ? 'إلغاء' : 'Cancel'),
           ),
           FilledButton(
             onPressed: () async {
-              final s = int.tryParse(sheetsCtrl.text.trim()) ?? 0;
-              final p = double.tryParse(priceCtrl.text.trim()) ?? 0;
-              if (s <= 0 || p <= 0) return;
+              final count = int.tryParse(sheetsCtrl.text.trim()) ?? 0;
+              final p = double.tryParse(priceCtrl.text.trim()) ?? mat.pricePerSheet;
+              if (count <= 0) return;
 
               await _repo.restockMaterial(
                 materialId: mat.id,
-                sheetsCount: s,
+                sheetsCount: count,
                 newPricePerSheet: p,
                 supplierName: supplierCtrl.text.trim().isEmpty
                     ? mat.supplierName
@@ -316,14 +349,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
               Navigator.pop(ctx);
               widget.onDataChanged();
               setState(() {});
-              if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                      content: Text('تم استلام الشحنة وإضافتها للمخزن')),
-                );
-              }
             },
-            child: const Text('تأكيد الاستلام'),
+            child: Text(s.saveToInventory),
           ),
         ],
       ),
@@ -332,6 +359,9 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isAr = _repo.isArabic;
+    final s = AppStrings(isAr);
+
     final filtered = _filterMachine == null
         ? _repo.materials
         : _repo.materials
@@ -339,48 +369,53 @@ class _InventoryScreenState extends State<InventoryScreen> {
             .toList();
 
     final totalValue =
-        _repo.materials.fold<double>(0, (s, m) => s + m.totalStockValue);
+        _repo.materials.fold<double>(0, (sum, m) => sum + m.totalStockValue);
     final totalArea =
-        _repo.materials.fold<double>(0, (s, m) => s + m.totalAreaM2);
+        _repo.materials.fold<double>(0, (sum, m) => sum + m.totalAreaM2);
     final lowCount = _repo.lowOrOutOfStockMaterials.length;
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(20),
         children: [
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                 colors: [Color(0xFF0F766E), Color(0xFF115E59)],
               ),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _summaryCol('قيمة المخزون', formatSar(totalValue)),
-                _summaryCol('المساحة الكلية', formatArea(totalArea)),
-                _summaryCol('تنبيهات النقص', '$lowCount خامة'),
+                _summaryCol(
+                    isAr ? 'قيمة المخزون' : 'Stock Value',
+                    formatSar(totalValue, isAr: isAr)),
+                _summaryCol(
+                    isAr ? 'المساحة الكلية' : 'Total Area',
+                    formatArea(totalArea, isAr: isAr)),
+                _summaryCol(
+                    isAr ? 'تنبيهات' : 'Alerts', '$lowCount'),
               ],
             ),
           ),
-          const SizedBox(height: 12),
-
+          const SizedBox(height: 14),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
                 ChoiceChip(
-                  label: const Text('الكل'),
+                  label: Text(isAr ? 'الكل' : 'All'),
                   selected: _filterMachine == null,
                   onSelected: (_) => setState(() => _filterMachine = null),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 8),
                 ...MachineType.values.map((m) => Padding(
-                      padding: const EdgeInsets.only(left: 6),
+                      padding: const EdgeInsetsDirectional.only(end: 8),
                       child: ChoiceChip(
-                        label: Text(m.titleAr),
+                        label: Text(m.title(isAr)),
                         selected: _filterMachine == m,
                         onSelected: (_) => setState(() => _filterMachine = m),
                       ),
@@ -388,33 +423,54 @@ class _InventoryScreenState extends State<InventoryScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 12),
-
-          ...filtered.map((m) {
-            final statusColor = m.isOutOfStock
-                ? Colors.red.shade700
-                : m.isLowStock
-                    ? Colors.orange.shade800
-                    : Colors.green.shade700;
-            final statusText = m.isOutOfStock
-                ? 'نفد المخزون'
-                : m.isLowStock
-                    ? 'مخزون منخفض'
-                    : 'متوفر';
-
-            return Card(
-              margin: const EdgeInsets.only(bottom: 12),
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-                side: BorderSide(
-                  color: (m.isLowStock || m.isOutOfStock)
-                      ? statusColor.withValues(alpha: 0.6)
-                      : Colors.grey.shade200,
-                ),
+          const SizedBox(height: 14),
+          if (filtered.isEmpty)
+            Container(
+              padding: const EdgeInsets.all(36),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(14),
+              child: Column(
+                children: [
+                  Icon(Icons.inventory_2_outlined,
+                      size: 48, color: Colors.grey.shade400),
+                  const SizedBox(height: 12),
+                  Text(
+                    s.emptyInventory,
+                    textAlign: TextAlign.center,
+                    style:
+                        TextStyle(color: Colors.grey.shade600, height: 1.5),
+                  ),
+                ],
+              ),
+            )
+          else
+            ...filtered.map((m) {
+              final statusColor = m.isOutOfStock
+                  ? Colors.red.shade700
+                  : m.isLowStock
+                      ? Colors.orange.shade800
+                      : Colors.green.shade700;
+              final statusText = m.isOutOfStock
+                  ? s.statusOut
+                  : m.isLowStock
+                      ? s.statusLow
+                      : s.statusOk;
+
+              return Container(
+                margin: const EdgeInsets.only(bottom: 14),
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: (m.isLowStock || m.isOutOfStock)
+                        ? statusColor.withValues(alpha: 0.5)
+                        : const Color(0xFFE2E8F0),
+                  ),
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -422,42 +478,42 @@ class _InventoryScreenState extends State<InventoryScreen> {
                       children: [
                         Expanded(
                           child: Text(
-                            '${m.name} (${formatNum(m.thicknessMm)} مم)',
+                            '${m.name} (${formatNum(m.thicknessMm)} mm)',
                             style: const TextStyle(
-                                fontWeight: FontWeight.bold, fontSize: 15.5),
+                                fontWeight: FontWeight.bold, fontSize: 16),
                           ),
                         ),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 4),
+                              horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
-                            color: statusColor.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(8),
+                            color: statusColor.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
                             statusText,
                             style: TextStyle(
                               color: statusColor,
-                              fontSize: 11.5,
+                              fontSize: 12,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 6),
                     Text(
-                      '${m.machineType.titleAr} • ${m.specs.isNotEmpty ? '${m.specs} • ' : ''}المورد: ${m.supplierName}',
+                      '${m.machineType.title(isAr)} • ${m.specs.isNotEmpty ? '${m.specs} • ' : ''}${m.supplierName}',
                       style:
-                          TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                          TextStyle(fontSize: 12.5, color: Colors.grey.shade600),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'مقاس اللوح: ${formatNum(m.sheetLengthCm)} × ${formatNum(m.sheetWidthCm)} سم | سعر اللوح: ${formatSar(m.pricePerSheet)} (${formatSar(m.pricePerM2)}/م²)',
+                      '${formatNum(m.sheetLengthCm)} × ${formatNum(m.sheetWidthCm)} cm • ${formatSar(m.pricePerSheet, isAr: isAr)} (${formatSar(m.pricePerM2, isAr: isAr)}/m²)',
                       style:
-                          TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                          TextStyle(fontSize: 12.5, color: Colors.grey.shade700),
                     ),
-                    const Divider(height: 18),
+                    const Divider(height: 20),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -465,17 +521,17 @@ class _InventoryScreenState extends State<InventoryScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'المتبقي: ${formatArea(m.totalAreaM2)}',
+                              '${s.available}: ${formatArea(m.totalAreaM2, isAr: isAr)}',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
-                                fontSize: 14,
+                                fontSize: 14.5,
                                 color: statusColor,
                               ),
                             ),
                             Text(
-                              'يعادل ~ ${m.remainingSheets.toStringAsFixed(1)} لوح',
+                              '~ ${m.remainingSheets.toStringAsFixed(1)} ${isAr ? 'لوح' : 'sheets'}',
                               style: TextStyle(
-                                  fontSize: 11.5, color: Colors.grey.shade600),
+                                  fontSize: 12, color: Colors.grey.shade600),
                             ),
                           ],
                         ),
@@ -483,16 +539,15 @@ class _InventoryScreenState extends State<InventoryScreen> {
                           onPressed: () => _showRestockDialog(m),
                           icon: const Icon(Icons.local_shipping_outlined,
                               size: 16),
-                          label: const Text('استلام من المورد'),
+                          label: Text(s.restock),
                         ),
                       ],
                     ),
                   ],
                 ),
-              ),
-            );
-          }),
-          const SizedBox(height: 75),
+              );
+            }),
+          const SizedBox(height: 80),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -500,7 +555,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
         backgroundColor: const Color(0xFF0F766E),
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add),
-        label: const Text('استلام خامة جديدة'),
+        label: Text(s.addNewMaterial),
       ),
     );
   }
@@ -510,12 +565,12 @@ class _InventoryScreenState extends State<InventoryScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label,
-            style: const TextStyle(color: Colors.white70, fontSize: 11.5)),
-        const SizedBox(height: 3),
+            style: const TextStyle(color: Colors.white70, fontSize: 12)),
+        const SizedBox(height: 4),
         Text(
           val,
           style: const TextStyle(
-              color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+              color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
         ),
       ],
     );

@@ -1,12 +1,18 @@
 enum MachineType {
-  co2('co2', 'ماكينة ليزر CO2', 'تقطيع ونقش الأكريليك'),
-  router('router', 'ماكينة الراوتر CNC', 'تقطيع وتشكيل الأخشاب'),
-  metalLaser('metalLaser', 'ماكينة ليزر المعادن', 'قص وتشكيل المعادن');
+  co2('co2', 'ليزر CO2', 'CO2 Laser', 'تقطيع الأكريليك', 'Acrylic Cutting'),
+  router('router', 'راوتر CNC', 'CNC Router', 'تقطيع وتشكيل الأخشاب', 'Wood Routing'),
+  metalLaser('metalLaser', 'ليزر المعادن', 'Metal Laser', 'قص وتشكيل المعادن', 'Metal Cutting');
 
   final String key;
   final String titleAr;
+  final String titleEn;
   final String subtitleAr;
-  const MachineType(this.key, this.titleAr, this.subtitleAr);
+  final String subtitleEn;
+  const MachineType(
+      this.key, this.titleAr, this.titleEn, this.subtitleAr, this.subtitleEn);
+
+  String title(bool isAr) => isAr ? titleAr : titleEn;
+  String subtitle(bool isAr) => isAr ? subtitleAr : subtitleEn;
 
   static MachineType fromKey(String key) {
     return MachineType.values.firstWhere(
@@ -161,6 +167,7 @@ class CuttingJob {
   final double pieceLengthCm;
   final double pieceWidthCm;
   final int quantity;
+  final double cuttingTimeMinutes;
   final double wastePercent;
   final double netAreaM2;
   final double deductedAreaM2;
@@ -183,6 +190,7 @@ class CuttingJob {
     required this.pieceLengthCm,
     required this.pieceWidthCm,
     required this.quantity,
+    required this.cuttingTimeMinutes,
     required this.wastePercent,
     required this.netAreaM2,
     required this.deductedAreaM2,
@@ -205,6 +213,7 @@ class CuttingJob {
     required double pieceLengthCm,
     required double pieceWidthCm,
     required int quantity,
+    required double cuttingTimeMinutes,
     required double wastePercent,
     required double manualCuttingCost,
     required double profitMarginPercent,
@@ -230,6 +239,7 @@ class CuttingJob {
       pieceLengthCm: pieceLengthCm,
       pieceWidthCm: pieceWidthCm,
       quantity: quantity,
+      cuttingTimeMinutes: cuttingTimeMinutes,
       wastePercent: wastePercent,
       netAreaM2: netAreaM2,
       deductedAreaM2: deductedAreaM2,
@@ -254,6 +264,7 @@ class CuttingJob {
         'pieceLengthCm': pieceLengthCm,
         'pieceWidthCm': pieceWidthCm,
         'quantity': quantity,
+        'cuttingTimeMinutes': cuttingTimeMinutes,
         'wastePercent': wastePercent,
         'netAreaM2': netAreaM2,
         'deductedAreaM2': deductedAreaM2,
@@ -277,6 +288,8 @@ class CuttingJob {
         pieceLengthCm: (json['pieceLengthCm'] as num).toDouble(),
         pieceWidthCm: (json['pieceWidthCm'] as num).toDouble(),
         quantity: json['quantity'] as int,
+        cuttingTimeMinutes:
+            ((json['cuttingTimeMinutes'] as num?) ?? 0).toDouble(),
         wastePercent: (json['wastePercent'] as num).toDouble(),
         netAreaM2: (json['netAreaM2'] as num).toDouble(),
         deductedAreaM2: (json['deductedAreaM2'] as num).toDouble(),
